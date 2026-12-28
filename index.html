@@ -5,46 +5,100 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0a6e2c" />
   <title>EMM RD CONGO — Gestion Unifiée</title>
-  <link rel="manifest" href="./manifest.json" />
-  <link rel="icon" type="image/png" href="./assets/icons/icon-192x192.png" />
-  <link rel="stylesheet" href="./css/main.css" />
+  <style>
+    :root {
+      --bg: #f4f7f5; --surface: #fff; --surface-2: #eef4f0;
+      --text: #142219; --muted: #586b5f; --primary: #0a6e2c;
+      --primary-dark: #043c16; --border: #d4e0d8; --danger: #c62828;
+      --print-font: 'Arial', sans-serif; --print-size: 13px;
+    }
+    body.dark-mode {
+      --bg: #0e1611; --surface: #16221b; --surface-2: #1f3026;
+      --text: #edf5ef; --muted: #9eb3a6; --border: #2b4235;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, sans-serif; background: var(--bg); color: var(--text); font-size: var(--print-size); }
+    .hidden { display: none !important; }
+    .app-header { position: fixed; top: 0; left: 0; right: 0; height: 56px; z-index: 100; display: flex; align-items: center; justify-content: space-between; padding: 0 10px; background: var(--primary); color: #fff; }
+    .header-left, .header-right { display: flex; align-items: center; gap: 6px; }
+    .brand-title { font-weight: 700; }
+    .province-chip { background: rgba(255,255,255,.18); color: #fff; border: 0; border-radius: 999px; padding: 4px 10px; font-size: .8rem; cursor: pointer; }
+    .icon-btn { position: relative; background: transparent; border: 0; color: inherit; width: 36px; height: 36px; border-radius: 8px; cursor: pointer; font-size: 1.05rem; }
+    .badge-dot { position: absolute; top: 6px; right: 6px; width: 8px; height: 8px; border-radius: 50%; background: #ff3b30; }
+    .drawer-backdrop { position: fixed; inset: 0; z-index: 290; background: rgba(0,0,0,.45); }
+    .hamburger-drawer { position: fixed; top: 0; left: 0; bottom: 0; width: 290px; max-width: 86vw; z-index: 300; background: var(--surface); border-right: 1px solid var(--border); transform: translateX(-100%); transition: transform .22s ease; overflow-y: auto; }
+    .hamburger-drawer.open { transform: translateX(0); }
+    .drawer-header { display: flex; align-items: center; justify-content: space-between; padding: 14px; background: var(--primary-dark); color: #fff; }
+    .drawer-sub { font-size: .78rem; opacity: .85; }
+    .drawer-nav { display: flex; flex-direction: column; padding: 8px; gap: 4px; }
+    .drawer-section-label { font-size: .72rem; text-transform: uppercase; color: var(--muted); padding: 10px 10px 4px; font-weight: 700; }
+    .drawer-item { text-align: left; background: transparent; border: 0; border-radius: 9px; padding: 10px 12px; cursor: pointer; color: var(--text); }
+    .drawer-item:hover, .drawer-item.active { background: var(--surface-2); color: var(--primary); font-weight: 700; }
+    .offline-banner { position: fixed; top: 56px; left: 0; right: 0; z-index: 95; background: #8a5a00; color: #fff; text-align: center; padding: 5px 10px; font-size: .82rem; }
+    .app-main { padding: 94px 12px 82px; max-width: 1100px; margin: 0 auto; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 12px; }
+    .flex-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .grid-2, .grid-3, .grid-4 { display: grid; gap: 10px; grid-template-columns: 1fr; }
+    @media (min-width: 720px) { .grid-2 { grid-template-columns: repeat(2,1fr); } .grid-3 { grid-template-columns: repeat(3,1fr); } .grid-4 { grid-template-columns: repeat(4,1fr); } }
+    .kpi-card { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
+    .kpi-value { font-size: 1.25rem; font-weight: 800; color: var(--primary); }
+    .kpi-label { font-size: .8rem; color: var(--muted); }
+    button, .btn { padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); font-weight: 600; cursor: pointer; }
+    .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .btn-danger { background: var(--danger); border-color: var(--danger); color: #fff; }
+    .btn-sm { padding: 5px 8px; font-size: .82rem; }
+    .tabs-bar { display: flex; gap: 6px; overflow-x: auto; margin-bottom: 12px; }
+    .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .table-responsive { width: 100%; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: .88rem; }
+    th, td { padding: 7px 9px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
+    th { background: var(--surface-2); }
+    tr.subtotal-row td { background: var(--surface-2); font-weight: 700; }
+    tr.total-row td { background: var(--primary); color: #fff; font-weight: 800; }
+    .form-group { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
+    input, select, textarea { padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text); width: 100%; }
+    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; height: 60px; z-index: 100; background: var(--surface); border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(4,1fr); }
+    .bottom-btn { background: transparent; border: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: .75rem; }
+    .bottom-btn.active { color: var(--primary); font-weight: 700; }
+    .modal-backdrop { position: fixed; inset: 0; z-index: 400; background: rgba(0,0,0,.55); display: flex; align-items: center; justify-content: center; padding: 12px; }
+    .modal-box { width: 100%; max-width: 540px; max-height: 86vh; overflow: auto; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; }
+    .modal-header, .modal-footer { padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border); }
+    .modal-footer { border-top: 1px solid var(--border); border-bottom: 0; justify-content: flex-end; gap: 8px; }
+    .modal-body { padding: 14px; }
+    .toast-container { position: fixed; bottom: 72px; left: 50%; transform: translateX(-50%); z-index: 500; display: flex; flex-direction: column; gap: 6px; width: min(92vw, 400px); }
+    .toast { background: #142219; color: #fff; padding: 9px 12px; border-radius: 9px; font-size: .88rem; }
+    .printable-zone { font-family: var(--print-font); font-size: var(--print-size); }
+    @media print {
+      @page { size: A4 portrait; margin: 12mm; }
+      .app-header, .bottom-nav, .hamburger-drawer, .drawer-backdrop, .offline-banner { display: none !important; }
+      .app-main { padding: 0 !important; }
+    }
+  </style>
 </head>
 <body>
-  <div id="splash-screen" class="splash-screen" aria-hidden="true">
-    <div class="splash-inner">
-      <img src="./assets/icons/logo.png" alt="Logo EMM-RDC" class="splash-logo" onerror="this.style.display='none'" />
-      <h1 class="splash-title">ÉGLISE MESSIANIQUE MONDIALE</h1>
-      <p class="splash-subtitle">République Démocratique du Congo — EMM RDC</p>
-      <div class="splash-loader"></div>
-    </div>
-  </div>
-
-  <header id="app-header" class="app-header hidden">
+  <header id="app-header" class="app-header">
     <div class="header-left">
-      <button id="btn-hamburger" class="icon-btn" type="button" aria-label="Ouvrir le menu" aria-expanded="false">☰</button>
-      <div class="brand-block">
-        <span class="brand-title">EMM RDC</span>
-        <button id="btn-province" class="province-chip" type="button" title="Changer de province">📍 Toutes</button>
-      </div>
+      <button id="btn-hamburger" class="icon-btn" type="button">☰</button>
+      <span class="brand-title">EMM RDC</span>
+      <button id="btn-province" class="province-chip" type="button">📍 Toutes</button>
     </div>
     <div class="header-right">
-      <button id="btn-theme" class="icon-btn" type="button" title="Thème clair/sombre">🌙</button>
+      <button id="btn-theme" class="icon-btn" type="button" title="Thème">🌙</button>
       <button id="btn-notif" class="icon-btn" type="button" title="Notifications">🔔<span id="notif-badge" class="badge-dot hidden"></span></button>
-      <button id="btn-premium-top" class="icon-btn hidden" type="button" title="Espace Premium">⭐</button>
+      <button id="btn-premium-top" class="icon-btn" type="button" title="Premium">⭐</button>
       <button id="btn-logout" class="icon-btn" type="button" title="Déconnexion">🚪</button>
     </div>
   </header>
 
   <div id="drawer-backdrop" class="drawer-backdrop hidden"></div>
-  <aside id="hamburger-drawer" class="hamburger-drawer" aria-label="Navigation principale">
+  <aside id="hamburger-drawer" class="hamburger-drawer">
     <div class="drawer-header">
       <div>
         <strong>EMM RD CONGO</strong>
-        <div id="drawer-user-info" class="drawer-sub">Hors ligne / Invité</div>
+        <div id="drawer-user-info" class="drawer-sub">local@emm-rdc.org (super_admin)</div>
       </div>
-      <button id="btn-close-drawer" class="icon-btn" type="button" aria-label="Fermer le menu">✕</button>
+      <button id="btn-close-drawer" class="icon-btn" type="button">✕</button>
     </div>
-
     <nav class="drawer-nav">
       <div class="drawer-section-label">Modules principaux</div>
       <button class="drawer-item" data-route="dashboard">📊 Tableau de bord</button>
@@ -55,7 +109,6 @@
       <button class="drawer-item" data-route="archives">🗄️ Archives</button>
       <button class="drawer-item" data-route="administration">⚙️ Administration</button>
       <button class="drawer-item" data-route="premium">⭐ Espace Premium</button>
-
       <div class="drawer-section-label">Outils & Aide</div>
       <button id="btn-open-tutorial" class="drawer-item" type="button">📘 Tutoriel d'utilisation</button>
       <button id="btn-open-print-options" class="drawer-item" type="button">🖨️ Options d'impression (12 polices / ≤24px)</button>
@@ -63,10 +116,9 @@
   </aside>
 
   <div id="offline-banner" class="offline-banner hidden">Mode hors ligne actif — les modifications seront synchronisées.</div>
-
   <main id="app-main" class="app-main"></main>
 
-  <nav id="bottom-nav" class="bottom-nav hidden">
+  <nav id="bottom-nav" class="bottom-nav">
     <button class="bottom-btn" data-route="dashboard">🏠<span>Accueil</span></button>
     <button class="bottom-btn" data-route="frequences">📈<span>Fréquences</span></button>
     <button class="bottom-btn" data-route="finance">💰<span>Finance</span></button>
@@ -74,7 +126,7 @@
   </nav>
 
   <div id="modal-backdrop" class="modal-backdrop hidden">
-    <div id="modal-box" class="modal-box" role="dialog" aria-modal="true">
+    <div id="modal-box" class="modal-box">
       <div class="modal-header">
         <h3 id="modal-title"></h3>
         <button id="modal-close" class="icon-btn" type="button">✕</button>
@@ -86,6 +138,12 @@
 
   <div id="toast-container" class="toast-container"></div>
 
-  <script type="module" src="./js/main.js"></script>
+  <script type="module">
+    import { app } from './js/core/app.js';
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.getRegistrations().then((regs) => regs.forEach((r) => r.unregister()));
+    }
+    app.init();
+  </script>
 </body>
 </html>
