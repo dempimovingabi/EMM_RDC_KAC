@@ -32,9 +32,82 @@ function setDrawerOpen(open) {
   const drawer = document.getElementById('hamburger-drawer');
   const backdrop = document.getElementById('drawer-backdrop');
   const btn = document.getElementById('btn-hamburger');
+  if (drawer) drawer.style.transform = '';
   drawer?.classList.toggle('open', open);
   backdrop?.classList.toggle('hidden', !open);
   btn?.setAttribute('aria-expanded', String(open));
+}
+
+function setupDrawerSwipe() {
+  const drawer = document.getElementById('hamburger-drawer');
+  const edge = document.getElementById('swipe-edge');
+  if (!drawer) return;
+
+  const drawerWidth = 290;
+  let startX = 0;
+  let startY = 0;
+  let currentX = 0;
+  let mode = null; // 'open' | 'close' | null
+
+  const onTouchStart = (e, forceMode) => {
+    const t = e.touches?.[0];
+    if (!t) return;
+    startX = t.clientX;
+    startY = t.clientY;
+    currentX = startX;
+    mode = forceMode;
+    drawer.style.transition = 'none';
+  };
+
+  const onTouchMove = (e) => {
+    if (!mode) return;
+    const t = e.touches?.[0];
+    if (!t) return;
+    currentX = t.clientX;
+    const dx = currentX - startX;
+    const dy = t.clientY - startY;
+
+    if (Math.abs(dy) > Math.abs(dx) * 1.35 && Math.abs(dx) < 25) return;
+
+    if (mode === 'open') {
+      const clamped = Math.max(-drawerWidth, Math.min(0, -drawerWidth + Math.max(0, dx)));
+      drawer.classList.add('open');
+      drawer.style.transform = `translateX(${clamped}px)`;
+    } else if (mode === 'close') {
+      const clamped = Math.max(-drawerWidth, Math.min(0, Math.min(0, dx)));
+      drawer.style.transform = `translateX(${clamped}px)`;
+    }
+  };
+
+  const onTouchEnd = () => {
+    if (!mode) return;
+    const dx = currentX - startX;
+    drawer.style.transition = 'transform .22s ease';
+
+    if (mode === 'open') {
+      setDrawerOpen(dx > 55);
+    } else if (mode === 'close') {
+      if (dx < -55) setDrawerOpen(false);
+      else setDrawerOpen(true);
+    }
+    mode = null;
+  };
+
+  edge?.addEventListener('touchstart', (e) => onTouchStart(e, 'open'), { passive: true });
+  window.addEventListener('touchstart', (e) => {
+    if (mode) return;
+    const t = e.touches?.[0];
+    if (!t) return;
+    const isOpen = drawer.classList.contains('open');
+    if (!isOpen && t.clientX <= 28) {
+      onTouchStart(e, 'open');
+    } else if (isOpen && t.clientX <= drawerWidth + 24) {
+      onTouchStart(e, 'close');
+    }
+  }, { passive: true });
+
+  window.addEventListener('touchmove', onTouchMove, { passive: true });
+  window.addEventListener('touchend', onTouchEnd, { passive: true });
 }
 
 function applyTheme(darkMode) {
@@ -78,9 +151,9 @@ function openTutorialModal() {
     title: "📘 Tutoriel d'utilisation — EMM RDC",
     body: `
       <ol style="padding-left:18px;line-height:1.6;">
+        <li><strong>Menu tactile</strong> : glissez le doigt de la gauche vers la droite pour ouvrir le menu, ou vers la gauche pour le fermer.</li>
         <li><strong>Retour rapide (←)</strong> : utilisez la flèche <strong>←</strong> en haut ou le bouton <em>← Retour</em> dans chaque module pour revenir jusqu'au Tableau de bord.</li>
         <li><strong>Province active</strong> : appuyez sur <em>📍 Toutes</em> en haut pour filtrer les 26 provinces de la RDC.</li>
-        <li><strong>Menu Hamburger (☰)</strong> : accédez aux 8 modules, aux <strong>Archives</strong>, à ce tutoriel et aux options d'impression.</li>
         <li><strong>Impression PDF</strong> : utilisez le bouton <em>🖨️ Imprimer PDF</em> dans SUIVI DE VERSEMENT pour générer un relevé officiel.</li>
       </ol>
     `,
@@ -101,7 +174,6 @@ export const app = {
       userInfo.textContent = `${state.user.email} (${state.user.role})`;
     }
 
-    // Injecter automatiquement le bouton Retour (←) dans la barre d'en-tête si absent
     const headerLeft = document.querySelector('.header-left');
     if (headerLeft && !document.getElementById('btn-back')) {
       const btnBack = document.createElement('button');
@@ -130,6 +202,8 @@ export const app = {
     document.getElementById('btn-bottom-menu')?.addEventListener('click', () => setDrawerOpen(true));
     document.getElementById('btn-close-drawer')?.addEventListener('click', () => setDrawerOpen(false));
     document.getElementById('drawer-backdrop')?.addEventListener('click', () => setDrawerOpen(false));
+
+    setupDrawerSwipe();
 
     document.querySelectorAll('[data-route]').forEach((btn) => {
       btn.addEventListener('click', () => {
