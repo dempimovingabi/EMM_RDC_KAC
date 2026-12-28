@@ -26,7 +26,50 @@ function readImageAsDataUrl(file) {
   });
 }
 
-export function renderFinancePage(container, { openModal, closeModal, onToast, province }) {
+function printRelevePdf(htmlBody, subTitle = '') {
+  const win = window.open('', '_blank');
+  if (!win) {
+    window.print();
+    return;
+  }
+  const dateEdition = new Date().toLocaleDateString('fr-FR');
+  win.document.write(`<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <title>ÉGLISE MESSIANIQUE MONDIALE — RELEVÉ DE VERSEMENT</title>
+  <style>
+    @page { size: A4 portrait; margin: 14mm; }
+    body { font-family: Arial, sans-serif; color: #111; margin: 0; font-size: 12px; }
+    .doc-header { text-align: center; border-bottom: 2px solid #0a6e2c; padding-bottom: 10px; margin-bottom: 16px; }
+    .doc-header h1 { margin: 0; font-size: 18px; color: #0a6e2c; letter-spacing: 0.04em; }
+    .doc-header h2 { margin: 4px 0 0; font-size: 15px; color: #111; text-transform: uppercase; }
+    .doc-meta { font-size: 11px; color: #555; margin-top: 6px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; margin-bottom: 14px; }
+    th, td { border: 1px solid #bbb; padding: 6px 8px; text-align: left; }
+    th { background: #eef4f0; font-weight: 700; }
+    .kpi-grid { display: flex; gap: 10px; margin-bottom: 12px; }
+    .kpi-box { flex: 1; border: 1px solid #bbb; padding: 8px; border-radius: 6px; background: #f8fbf9; }
+    .kpi-box .lbl { font-size: 10px; color: #555; text-transform: uppercase; }
+    .kpi-box .val { font-size: 14px; font-weight: 700; color: #0a6e2c; margin-top: 2px; }
+    .doc-footer { margin-top: 24px; font-size: 10px; color: #666; text-align: right; border-top: 1px solid #ddd; padding-top: 6px; }
+  </style>
+</head>
+<body>
+  <div class="doc-header">
+    <h1>ÉGLISE MESSIANIQUE MONDIALE</h1>
+    <h2>RELEVÉ DE VERSEMENT</h2>
+    <div class="doc-meta">${subTitle ? esc(subTitle) + ' — ' : ''}Édité le ${dateEdition}</div>
+  </div>
+  ${htmlBody}
+  <div class="doc-footer">EMM RD CONGO — Document officiel généré depuis le module SUIVI DE VERSEMENT</div>
+  <script>window.onload = function(){ window.print(); };<\/script>
+</body>
+</html>`);
+  win.document.close();
+}
+
+export function renderFinancePage(container, { openModal, closeModal, onToast, province, goBack }) {
   let activeTab = 'candidats';
   let statusFilter = 'Tous';
   let selectedCandidatId = '';
@@ -52,8 +95,8 @@ export function renderFinancePage(container, { openModal, closeModal, onToast, p
   function syncCandidatStatuts() {
     candidats = candidats.map((c) => {
       const { totalVerseUsd } = getCandidatTotals(c.id);
-      const prévu = toNum(c.montantPrevu);
-      const statut = prévu > 0 && totalVerseUsd >= prévu ? 'Terminé' : 'En cours';
+      const prevu = toNum(c.montantPrevu);
+      const statut = prevu > 0 && totalVerseUsd >= prevu ? 'Terminé' : 'En cours';
       return { ...c, statut };
     });
   }
@@ -255,13 +298,58 @@ export function renderFinancePage(container, { openModal, closeModal, onToast, p
     draw();
   }
 
+  function handlePrintCurrentView(filteredCandidats, filteredVersements) {
+    if (activeTab === 'etats') {
+      const activeId = selectedCandidatId || filteredCandidats[0]?.id || '';
+      const candSel = filteredCandidats.find((c) => c.id === activeId);
+      const candTotals = candSel ? getCandidatTotals(candSel.id) : { rows: [], totalVerseUsd: 0 };
+      const resteAPayer = candSel ? Math.max(0, toNum(candSel.montantPrevu) - candTotals.totalVerseUsd) : 0;
+
+      const body = candSel ? `
+        <h3>Relevé Individuel : ${esc(candSel.nom)} (${esc(candSel.typeEntite || '')} — ${esc(candSel.nomEntite || '')})</h3>
+        <p><strong>Motif :</strong> ${esc(candSel.motif)} &nbsp;|&nbsp; <strong>Statut :</strong> ${esc(candSel.statut)}</p>
+        <div class="kpi-grid">
+          <div class="kpi-box"><div class="lbl">Montant prévu</div><div class="val">${toNum(candSel.montantPrevu).toFixed(2)} $</div></div>
+          <div class="kpi-box"><div class="lbl">Total versé (USD)</div><div class="val">${candTotals.totalVerseUsd.toFixed(2)} $</div></div>
+          <div class="kpi-box"><div class="lbl">Reste à payer</div><div class="val">${resteAPayer.toFixed(2)} $</div></div>
+        </div>
+        <table>
+          <thead><tr><th>Date</th><th>Montant</th><th>Devise</th><th>Taux</th><th>Éq. USD</th></tr></thead>
+          <tbody>
+            ${candTotals.rows.map((r) => `<tr><td>${esc(r.date)}</td><td>${r.montant}</td><td>${r.devise}</td><td>${r.taux}</td><td>${toNum(r.equivalentUsd).toFixed(2)} $</td></tr>`).join('') || '<tr><td colspan="5">Aucun versement</td></tr>'}
+          </tbody>
+        </table>
+      ` : '<p>Aucun candidat sélectionné.</p>';
+
+      return printRelevePdf(body, `Province : ${province || 'Toutes'}`);
+    }
+
+    const totalFc = filteredVersements.filter((v) => v.devise === 'FC').reduce((s, v) => s + toNum(v.montant), 0);
+    const totalUsd = filteredVersements.filter((v) => v.devise === 'USD').reduce((s, v) => s + toNum(v.montant), 0);
+    const totalEqUsd = filteredVersements.reduce((s, v) => s + toNum(v.equivalentUsd), 0);
+
+    const body = `
+      <div class="kpi-grid">
+        <div class="kpi-box"><div class="lbl">Cumul FC</div><div class="val">${totalFc.toLocaleString('fr-FR')} FC</div></div>
+        <div class="kpi-box"><div class="lbl">Cumul USD</div><div class="val">${totalUsd.toFixed(2)} $</div></div>
+        <div class="kpi-box"><div class="lbl">Équivalent total USD</div><div class="val">${totalEqUsd.toFixed(2)} $</div></div>
+      </div>
+      <table>
+        <thead><tr><th>Date</th><th>Candidat</th><th>Entité</th><th>Montant</th><th>Devise</th><th>Taux</th><th>Éq. USD</th></tr></thead>
+        <tbody>
+          ${filteredVersements.map((v) => `<tr><td>${esc(v.date)}</td><td>${esc(v.candidatNom)}</td><td>${esc(v.nomEntite || '')}</td><td>${v.montant}</td><td>${v.devise}</td><td>${v.taux}</td><td><strong>${toNum(v.equivalentUsd).toFixed(2)} $</strong></td></tr>`).join('') || '<tr><td colspan="7">Aucun versement</td></tr>'}
+        </tbody>
+      </table>
+    `;
+    return printRelevePdf(body, `Province : ${province || 'Toutes'}`);
+  }
+
   function renderEtatsComptables(filteredCandidats, filteredVersements) {
     const activeId = selectedCandidatId || filteredCandidats[0]?.id || '';
     const candSel = filteredCandidats.find((c) => c.id === activeId);
     const candTotals = candSel ? getCandidatTotals(candSel.id) : { rows: [], totalVerseUsd: 0 };
     const resteAPayer = candSel ? Math.max(0, toNum(candSel.montantPrevu) - candTotals.totalVerseUsd) : 0;
 
-    // (b) Relevé Financier par Entité
     const entityMap = new Map();
     filteredVersements.forEach((v) => {
       const key = `${v.province || 'Toutes'} | ${v.typeEntite || ''} | ${v.nomEntite || 'Entité'}`;
@@ -272,7 +360,6 @@ export function renderFinancePage(container, { openModal, closeModal, onToast, p
       row.eqUsd += toNum(v.equivalentUsd);
     });
 
-    // (c) Bilan Financier Global
     const totalPrevu = filteredCandidats.reduce((s, c) => s + toNum(c.montantPrevu), 0);
     const totalFc = filteredVersements.filter((v) => v.devise === 'FC').reduce((s, v) => s + toNum(v.montant), 0);
     const totalUsd = filteredVersements.filter((v) => v.devise === 'USD').reduce((s, v) => s + toNum(v.montant), 0);
@@ -340,20 +427,22 @@ export function renderFinancePage(container, { openModal, closeModal, onToast, p
       <section class="card printable-zone">
         <div class="flex-between mb-2">
           <h2>💰 Module SUIVI DE VERSEMENT</h2>
-          <div class="flex-between">
+          <div class="flex-between no-print">
+            <button type="button" class="btn-sm" id="btn-mod-back">← Retour</button>
+            <button type="button" class="btn-sm" id="btn-print-pdf">🖨️ Imprimer PDF</button>
             <button type="button" class="btn-primary" id="btn-add-cand">+ Candidat</button>
             <button type="button" id="btn-add-ver">+ Versement</button>
           </div>
         </div>
 
-        <div class="tabs-bar">
+        <div class="tabs-bar no-print">
           <button type="button" class="tab-btn ${activeTab === 'candidats' ? 'active' : ''}" data-tab="candidats">Candidats (${filteredCandidats.length})</button>
           <button type="button" class="tab-btn ${activeTab === 'versements' ? 'active' : ''}" data-tab="versements">Versements (${filteredVersements.length})</button>
           <button type="button" class="tab-btn ${activeTab === 'etats' ? 'active' : ''}" data-tab="etats">États & Relevés</button>
         </div>
 
         ${activeTab === 'candidats' ? `
-          <div class="flex-between mb-2">
+          <div class="flex-between mb-2 no-print">
             <label style="display:inline-flex;align-items:center;gap:8px;width:auto;">
               Filtrer par statut :
               <select id="filter-statut" style="width:auto;">
@@ -366,7 +455,7 @@ export function renderFinancePage(container, { openModal, closeModal, onToast, p
           <div class="table-responsive">
             <table>
               <thead>
-                <tr><th>Photo</th><th>Candidat</th><th>Entité</th><th>Motif</th><th>Prévu</th><th>Versé (USD)</th><th>Statut</th><th>Actions</th></tr>
+                <tr><th>Photo</th><th>Candidat</th><th>Entité</th><th>Motif</th><th>Prévu</th><th>Versé (USD)</th><th>Statut</th><th class="no-print">Actions</th></tr>
               </thead>
               <tbody>
                 ${filteredCandidats.map((c) => {
@@ -380,7 +469,7 @@ export function renderFinancePage(container, { openModal, closeModal, onToast, p
                       <td>${toNum(c.montantPrevu).toFixed(2)} $</td>
                       <td>${totalVerseUsd.toFixed(2)} $</td>
                       <td><span class="badge">${esc(c.statut)}</span></td>
-                      <td>
+                      <td class="no-print">
                         <button type="button" class="btn-sm btn-primary btn-verser" data-id="${c.id}">Verser</button>
                         <button type="button" class="btn-sm btn-edit" data-id="${c.id}">Modifier</button>
                         <button type="button" class="btn-sm btn-arch" data-id="${c.id}">Archiver</button>
@@ -413,6 +502,8 @@ export function renderFinancePage(container, { openModal, closeModal, onToast, p
       </section>
     `;
 
+    container.querySelector('#btn-mod-back')?.addEventListener('click', () => goBack?.());
+    container.querySelector('#btn-print-pdf')?.addEventListener('click', () => handlePrintCurrentView(filteredCandidats, filteredVersements));
     container.querySelector('#btn-add-cand')?.addEventListener('click', () => openCandidatModal());
     container.querySelector('#btn-add-ver')?.addEventListener('click', () => openVersementModal());
     container.querySelector('#filter-statut')?.addEventListener('change', (e) => {
