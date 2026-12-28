@@ -10,7 +10,6 @@
   <link rel="stylesheet" href="./css/main.css" />
 </head>
 <body>
-  <!-- Splash Screen -->
   <div id="splash-screen" class="splash-screen" aria-hidden="true">
     <div class="splash-inner">
       <img src="./assets/icons/logo.png" alt="Logo EMM-RDC" class="splash-logo" onerror="this.style.display='none'" />
@@ -20,7 +19,6 @@
     </div>
   </div>
 
-  <!-- Barre supérieure fixe -->
   <header id="app-header" class="app-header hidden">
     <div class="header-left">
       <button id="btn-hamburger" class="icon-btn" type="button" aria-label="Ouvrir le menu" aria-expanded="false">☰</button>
@@ -37,7 +35,6 @@
     </div>
   </header>
 
-  <!-- Menu Hamburger latéral (Drawer) -->
   <div id="drawer-backdrop" class="drawer-backdrop hidden"></div>
   <aside id="hamburger-drawer" class="hamburger-drawer" aria-label="Navigation principale">
     <div class="drawer-header">
@@ -65,13 +62,10 @@
     </nav>
   </aside>
 
-  <!-- Bannière hors ligne -->
   <div id="offline-banner" class="offline-banner hidden">Mode hors ligne actif — les modifications seront synchronisées.</div>
 
-  <!-- Conteneur principal SPA -->
   <main id="app-main" class="app-main"></main>
 
-  <!-- Barre inférieure mobile -->
   <nav id="bottom-nav" class="bottom-nav hidden">
     <button class="bottom-btn" data-route="dashboard">🏠<span>Accueil</span></button>
     <button class="bottom-btn" data-route="frequences">📈<span>Fréquences</span></button>
@@ -79,7 +73,6 @@
     <button id="btn-bottom-menu" class="bottom-btn" type="button">☰<span>Menu</span></button>
   </nav>
 
-  <!-- Modale générique -->
   <div id="modal-backdrop" class="modal-backdrop hidden">
     <div id="modal-box" class="modal-box" role="dialog" aria-modal="true">
       <div class="modal-header">
@@ -91,7 +84,6 @@
     </div>
   </div>
 
-  <!-- Toast -->
   <div id="toast-container" class="toast-container"></div>
 
   <script type="module" src="./js/main.js"></script>
