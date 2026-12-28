@@ -1,7 +1,12 @@
 import { ROUTES } from '../config/routes.js';
+import { renderFrequencesPage } from '../modules/frequences/frequences.page.js';
 import { store } from './store.js';
 
 export const router = {
+  helpers: null,
+  setHelpers(helpers) {
+    this.helpers = helpers;
+  },
   navigate(routeName) {
     const route = ROUTES[routeName] ? routeName : 'dashboard';
     store.setState({ route });
@@ -20,6 +25,11 @@ export const router = {
     document.querySelectorAll('.bottom-btn[data-route]').forEach((el) => {
       el.classList.toggle('active', el.dataset.route === routeName);
     });
+
+    if (routeName === 'frequences') {
+      renderFrequencesPage(main, this.helpers || {});
+      return;
+    }
 
     if (routeName === 'archives') {
       main.innerHTML = `
