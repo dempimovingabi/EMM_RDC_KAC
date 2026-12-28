@@ -1,10 +1,25 @@
 {
   "name": "EMM RD CONGO",
   "short_name": "EMM RDC",
+  "description": "Plateforme unifiée EMM-RDC : fréquences, finance, dépouillement, patrimoine, archives et administration.",
   "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "theme_color": "#0a6e2c",
   "background_color": "#0a6e2c",
-  "icons": []
+  "theme_color": "#0a6e2c",
+  "icons": [
+    {
+      "src": "./assets/icons/icon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./assets/icons/icon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
 }
