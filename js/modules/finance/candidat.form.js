@@ -142,4 +142,3 @@ export function renderFinancePage(container, { openModal, closeModal, onToast, p
 
   draw();
 }
-
