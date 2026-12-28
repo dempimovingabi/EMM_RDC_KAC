@@ -1,0 +1,6 @@
+.table-responsive { width: 100%; overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+th, td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
+th { background: var(--surface-2); font-weight: 700; }
+tr.subtotal-row td { background: var(--surface-2); font-weight: 700; }
+tr.total-row td { background: var(--primary); color: #fff; font-weight: 800; }
