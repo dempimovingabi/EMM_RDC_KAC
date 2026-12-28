@@ -78,10 +78,10 @@ function openTutorialModal() {
     title: "📘 Tutoriel d'utilisation — EMM RDC",
     body: `
       <ol style="padding-left:18px;line-height:1.6;">
+        <li><strong>Retour rapide (←)</strong> : utilisez la flèche <strong>←</strong> en haut ou le bouton <em>← Retour</em> dans chaque module pour revenir jusqu'au Tableau de bord.</li>
         <li><strong>Province active</strong> : appuyez sur <em>📍 Toutes</em> en haut pour filtrer les 26 provinces de la RDC.</li>
         <li><strong>Menu Hamburger (☰)</strong> : accédez aux 8 modules, aux <strong>Archives</strong>, à ce tutoriel et aux options d'impression.</li>
-        <li><strong>Impression A4</strong> : choisissez parmi <strong>12 polices</strong> et une taille de <strong>10 à 24 px</strong>.</li>
-        <li><strong>Mode hors ligne</strong> : vos saisies locales restent disponibles même sans connexion.</li>
+        <li><strong>Impression PDF</strong> : utilisez le bouton <em>🖨️ Imprimer PDF</em> dans SUIVI DE VERSEMENT pour générer un relevé officiel.</li>
       </ol>
     `,
     footer: `<button type="button" id="btn-close-tuto">Fermer</button>`,
@@ -100,6 +100,28 @@ export const app = {
     if (userInfo && state.user) {
       userInfo.textContent = `${state.user.email} (${state.user.role})`;
     }
+
+    // Injecter automatiquement le bouton Retour (←) dans la barre d'en-tête si absent
+    const headerLeft = document.querySelector('.header-left');
+    if (headerLeft && !document.getElementById('btn-back')) {
+      const btnBack = document.createElement('button');
+      btnBack.id = 'btn-back';
+      btnBack.type = 'button';
+      btnBack.className = 'icon-btn hidden';
+      btnBack.title = 'Retour';
+      btnBack.setAttribute('aria-label', 'Retour');
+      btnBack.textContent = '←';
+      headerLeft.insertBefore(btnBack, headerLeft.firstChild);
+    }
+
+    document.getElementById('btn-back')?.addEventListener('click', () => {
+      const modalBackdrop = document.getElementById('modal-backdrop');
+      if (modalBackdrop && !modalBackdrop.classList.contains('hidden')) {
+        closeModal();
+        return;
+      }
+      router.goBack();
+    });
 
     document.getElementById('app-header')?.classList.remove('hidden');
     document.getElementById('bottom-nav')?.classList.remove('hidden');
@@ -149,6 +171,7 @@ export const app = {
 
     router.setHelpers({ openModal, closeModal, onToast: showToast });
     router.render(state.route);
+    router.updateBackButton();
 
     const splash = document.getElementById('splash-screen');
     if (splash) {
