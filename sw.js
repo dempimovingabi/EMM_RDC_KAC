@@ -1,4 +1,4 @@
-const CACHE_NAME = 'emm-rdcongo-v5';
+const CACHE_NAME = 'emm-rdcongo-v6';
 const STATIC_ASSETS = [
   './',
   './index.html',
