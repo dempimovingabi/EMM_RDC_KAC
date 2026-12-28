@@ -1,0 +1,10 @@
+{
+  "name": "EMM RD CONGO",
+  "short_name": "EMM RDC",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#0a6e2c",
+  "background_color": "#0a6e2c",
+  "icons": []
+}
