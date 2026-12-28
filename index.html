@@ -1,14 +1,99 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>EMM RD CONGO</title>
-  <link rel="manifest" href="./manifest.json">
-  <link rel="stylesheet" href="./css/main.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0a6e2c" />
+  <title>EMM RD CONGO — Gestion Unifiée</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="./assets/icons/icon-192x192.png" />
+  <link rel="stylesheet" href="./css/main.css" />
 </head>
 <body>
-  <div id="app"></div>
+  <!-- Splash Screen -->
+  <div id="splash-screen" class="splash-screen" aria-hidden="true">
+    <div class="splash-inner">
+      <img src="./assets/icons/logo.png" alt="Logo EMM-RDC" class="splash-logo" onerror="this.style.display='none'" />
+      <h1 class="splash-title">ÉGLISE MESSIANIQUE MONDIALE</h1>
+      <p class="splash-subtitle">République Démocratique du Congo — EMM RDC</p>
+      <div class="splash-loader"></div>
+    </div>
+  </div>
+
+  <!-- Barre supérieure fixe -->
+  <header id="app-header" class="app-header hidden">
+    <div class="header-left">
+      <button id="btn-hamburger" class="icon-btn" type="button" aria-label="Ouvrir le menu" aria-expanded="false">☰</button>
+      <div class="brand-block">
+        <span class="brand-title">EMM RDC</span>
+        <button id="btn-province" class="province-chip" type="button" title="Changer de province">📍 Toutes</button>
+      </div>
+    </div>
+    <div class="header-right">
+      <button id="btn-theme" class="icon-btn" type="button" title="Thème clair/sombre">🌙</button>
+      <button id="btn-notif" class="icon-btn" type="button" title="Notifications">🔔<span id="notif-badge" class="badge-dot hidden"></span></button>
+      <button id="btn-premium-top" class="icon-btn hidden" type="button" title="Espace Premium">⭐</button>
+      <button id="btn-logout" class="icon-btn" type="button" title="Déconnexion">🚪</button>
+    </div>
+  </header>
+
+  <!-- Menu Hamburger latéral (Drawer) -->
+  <div id="drawer-backdrop" class="drawer-backdrop hidden"></div>
+  <aside id="hamburger-drawer" class="hamburger-drawer" aria-label="Navigation principale">
+    <div class="drawer-header">
+      <div>
+        <strong>EMM RD CONGO</strong>
+        <div id="drawer-user-info" class="drawer-sub">Hors ligne / Invité</div>
+      </div>
+      <button id="btn-close-drawer" class="icon-btn" type="button" aria-label="Fermer le menu">✕</button>
+    </div>
+
+    <nav class="drawer-nav">
+      <div class="drawer-section-label">Modules principaux</div>
+      <button class="drawer-item" data-route="dashboard">📊 Tableau de bord</button>
+      <button class="drawer-item" data-route="frequences">📈 Fréquences (Diffusion, Numérique, Cultes)</button>
+      <button class="drawer-item" data-route="finance">💰 Finance (Candidats & Versements)</button>
+      <button class="drawer-item" data-route="depouillement">📦 Dépouillement des offrandes</button>
+      <button class="drawer-item" data-route="patrimoine">🏛️ Patrimoine & Maintenance</button>
+      <button class="drawer-item" data-route="archives">🗄️ Archives</button>
+      <button class="drawer-item" data-route="administration">⚙️ Administration</button>
+      <button class="drawer-item" data-route="premium">⭐ Espace Premium</button>
+
+      <div class="drawer-section-label">Outils & Aide</div>
+      <button id="btn-open-tutorial" class="drawer-item" type="button">📘 Tutoriel d'utilisation</button>
+      <button id="btn-open-print-options" class="drawer-item" type="button">🖨️ Options d'impression (12 polices / ≤24px)</button>
+    </nav>
+  </aside>
+
+  <!-- Bannière hors ligne -->
+  <div id="offline-banner" class="offline-banner hidden">Mode hors ligne actif — les modifications seront synchronisées.</div>
+
+  <!-- Conteneur principal SPA -->
+  <main id="app-main" class="app-main"></main>
+
+  <!-- Barre inférieure mobile -->
+  <nav id="bottom-nav" class="bottom-nav hidden">
+    <button class="bottom-btn" data-route="dashboard">🏠<span>Accueil</span></button>
+    <button class="bottom-btn" data-route="frequences">📈<span>Fréquences</span></button>
+    <button class="bottom-btn" data-route="finance">💰<span>Finance</span></button>
+    <button id="btn-bottom-menu" class="bottom-btn" type="button">☰<span>Menu</span></button>
+  </nav>
+
+  <!-- Modale générique -->
+  <div id="modal-backdrop" class="modal-backdrop hidden">
+    <div id="modal-box" class="modal-box" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <h3 id="modal-title"></h3>
+        <button id="modal-close" class="icon-btn" type="button">✕</button>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+      <div id="modal-footer" class="modal-footer"></div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast-container" class="toast-container"></div>
+
   <script type="module" src="./js/main.js"></script>
 </body>
 </html>
