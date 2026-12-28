@@ -1,1 +1,14 @@
+/* css/print/_print-settings.css */
+.printable-zone,
+body.print-preview-active .app-main {
+  font-family: var(--print-font, 'Arial', sans-serif);
+  font-size: var(--print-size, 13px);
+}
+.print-field-row { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+.print-preview-box {
+  padding: 14px; border: 1px dashed var(--border); border-radius: 10px;
+  background: var(--surface-2);
+  font-family: var(--print-font, 'Arial', sans-serif);
+  font-size: var(--print-size, 13px);
+}
 
