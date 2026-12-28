@@ -21,7 +21,6 @@ export const router = {
     const main = document.getElementById('app-main');
     if (!main) return;
 
-    const info = ROUTES[routeName] || ROUTES.dashboard;
     const { province } = store.getState();
     const ctx = { ...(this.helpers || {}), province };
 
@@ -44,7 +43,7 @@ export const router = {
         <section class="card printable-zone">
           <h2>🗄️ Bibliothèque d'Archives</h2>
           <p>Province active : <strong>${province}</strong></p>
-          <p>Recherche, consultation et restauration des enregistrements clôturés (Fréquences, Finance, Dépouillement, Patrimoine).</p>
+          <p>Recherche, consultation et restauration des enregistrements clôturés (Fréquences, SUIVI DE VERSEMENT, Dépouillement, Patrimoine).</p>
         </section>`;
       return;
     }
