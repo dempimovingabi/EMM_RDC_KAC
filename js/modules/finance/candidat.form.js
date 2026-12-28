@@ -104,7 +104,7 @@ export function renderFinancePage(container, { openModal, closeModal, onToast, p
     container.innerHTML = `
       <section class="card printable-zone">
         <div class="flex-between mb-2">
-          <h2>💰 Gestion Financière</h2>
+          <h2>💰 Module SUIVI DE VERSEMENT</h2>
           <div class="flex-between">
             <button type="button" class="btn-primary" id="btn-add-cand">+ Candidat</button>
             <button type="button" id="btn-add-ver">+ Versement</button>
