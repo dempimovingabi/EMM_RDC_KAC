@@ -104,13 +104,11 @@ export const app = {
     document.getElementById('app-header')?.classList.remove('hidden');
     document.getElementById('bottom-nav')?.classList.remove('hidden');
 
-    // Hamburger & Drawer
     document.getElementById('btn-hamburger')?.addEventListener('click', () => setDrawerOpen(true));
     document.getElementById('btn-bottom-menu')?.addEventListener('click', () => setDrawerOpen(true));
     document.getElementById('btn-close-drawer')?.addEventListener('click', () => setDrawerOpen(false));
     document.getElementById('drawer-backdrop')?.addEventListener('click', () => setDrawerOpen(false));
 
-    // Routes (Drawer + BottomNav)
     document.querySelectorAll('[data-route]').forEach((btn) => {
       btn.addEventListener('click', () => {
         router.navigate(btn.dataset.route);
@@ -118,7 +116,6 @@ export const app = {
       });
     });
 
-    // Outils du menu Hamburger
     document.getElementById('btn-open-tutorial')?.addEventListener('click', () => {
       setDrawerOpen(false);
       openTutorialModal();
@@ -129,7 +126,6 @@ export const app = {
       openPrintOptionsModal({ openModal, closeModal, onToast: showToast });
     });
 
-    // Header actions
     document.getElementById('btn-province')?.addEventListener('click', openProvinceModal);
     document.getElementById('btn-theme')?.addEventListener('click', () => {
       const next = !store.getState().darkMode;
@@ -137,13 +133,11 @@ export const app = {
       applyTheme(next);
     });
 
-    // Modal close
     document.getElementById('modal-close')?.addEventListener('click', closeModal);
     document.getElementById('modal-backdrop')?.addEventListener('click', (e) => {
       if (e.target.id === 'modal-backdrop') closeModal();
     });
 
-    // Online / Offline banner
     const syncOnlineStatus = () => {
       const online = navigator.onLine;
       store.setState({ online });
@@ -152,13 +146,16 @@ export const app = {
     window.addEventListener('online', syncOnlineStatus);
     window.addEventListener('offline', syncOnlineStatus);
     syncOnlineStatus();
+
     router.setHelpers({ openModal, closeModal, onToast: showToast });
     router.render(state.route);
 
-    // Masquer le splash screen
-    setTimeout(() => {
-      document.getElementById('splash-screen')?.classList.add('hidden');
-    }, 1200);
+    const splash = document.getElementById('splash-screen');
+    if (splash) {
+      setTimeout(() => {
+        splash.classList.add('hidden');
+        splash.style.display = 'none';
+      }, 1200);
+    }
   }
 };
-
