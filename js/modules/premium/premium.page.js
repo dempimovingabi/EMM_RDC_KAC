@@ -17,4 +17,3 @@ export function renderPremiumPage(container) {
     </section>
   `;
 }
-
