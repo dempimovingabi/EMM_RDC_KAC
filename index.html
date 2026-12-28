@@ -25,8 +25,9 @@
     .province-chip { background: rgba(255,255,255,.18); color: #fff; border: 0; border-radius: 999px; padding: 4px 10px; font-size: .8rem; cursor: pointer; }
     .icon-btn { position: relative; background: transparent; border: 0; color: inherit; width: 36px; height: 36px; border-radius: 8px; cursor: pointer; font-size: 1.05rem; }
     .badge-dot { position: absolute; top: 6px; right: 6px; width: 8px; height: 8px; border-radius: 50%; background: #ff3b30; }
+    .swipe-edge { position: fixed; top: 56px; left: 0; bottom: 60px; width: 24px; z-index: 120; touch-action: pan-y; }
     .drawer-backdrop { position: fixed; inset: 0; z-index: 290; background: rgba(0,0,0,.45); }
-    .hamburger-drawer { position: fixed; top: 0; left: 0; bottom: 0; width: 290px; max-width: 86vw; z-index: 300; background: var(--surface); border-right: 1px solid var(--border); transform: translateX(-100%); transition: transform .22s ease; overflow-y: auto; }
+    .hamburger-drawer { position: fixed; top: 0; left: 0; bottom: 0; width: 290px; max-width: 86vw; z-index: 300; background: var(--surface); border-right: 1px solid var(--border); transform: translateX(-100%); transition: transform .22s ease; overflow-y: auto; touch-action: pan-y; }
     .hamburger-drawer.open { transform: translateX(0); }
     .drawer-header { display: flex; align-items: center; justify-content: space-between; padding: 14px; background: var(--primary-dark); color: #fff; }
     .drawer-sub { font-size: .78rem; opacity: .85; }
@@ -70,7 +71,7 @@
     .printable-zone { font-family: var(--print-font); font-size: var(--print-size); }
     @media print {
       @page { size: A4 portrait; margin: 12mm; }
-      .app-header, .bottom-nav, .hamburger-drawer, .drawer-backdrop, .offline-banner { display: none !important; }
+      .app-header, .bottom-nav, .hamburger-drawer, .drawer-backdrop, .offline-banner, .swipe-edge { display: none !important; }
       .app-main { padding: 0 !important; }
     }
   </style>
@@ -90,6 +91,7 @@
     </div>
   </header>
 
+  <div id="swipe-edge" class="swipe-edge" aria-hidden="true"></div>
   <div id="drawer-backdrop" class="drawer-backdrop hidden"></div>
   <aside id="hamburger-drawer" class="hamburger-drawer">
     <div class="drawer-header">
