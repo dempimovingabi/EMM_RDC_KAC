@@ -1,5 +1,10 @@
 import { ROUTES } from '../config/routes.js';
+import { renderAdministrationPage } from '../modules/administration/sauvegarde.view.js';
+import { renderDepouillementPage } from '../modules/depouillement/seance.form.js';
+import { renderFinancePage } from '../modules/finance/candidat.form.js';
 import { renderFrequencesPage } from '../modules/frequences/frequences.page.js';
+import { renderPatrimoinePage } from '../modules/patrimoine/site.form.js';
+import { renderPremiumPage } from '../modules/premium/premium.page.js';
 import { store } from './store.js';
 
 export const router = {
@@ -18,6 +23,7 @@ export const router = {
 
     const info = ROUTES[routeName] || ROUTES.dashboard;
     const { province } = store.getState();
+    const ctx = { ...(this.helpers || {}), province };
 
     document.querySelectorAll('.drawer-item[data-route]').forEach((el) => {
       el.classList.toggle('active', el.dataset.route === routeName);
@@ -26,10 +32,12 @@ export const router = {
       el.classList.toggle('active', el.dataset.route === routeName);
     });
 
-    if (routeName === 'frequences') {
-      renderFrequencesPage(main, this.helpers || {});
-      return;
-    }
+    if (routeName === 'frequences') return renderFrequencesPage(main, ctx);
+    if (routeName === 'finance') return renderFinancePage(main, ctx);
+    if (routeName === 'depouillement') return renderDepouillementPage(main, ctx);
+    if (routeName === 'patrimoine') return renderPatrimoinePage(main, ctx);
+    if (routeName === 'administration') return renderAdministrationPage(main, ctx);
+    if (routeName === 'premium') return renderPremiumPage(main, ctx);
 
     if (routeName === 'archives') {
       main.innerHTML = `
@@ -43,9 +51,9 @@ export const router = {
 
     main.innerHTML = `
       <section class="card printable-zone">
-        <h2>${info.title}</h2>
-        <p>Module : <code>${info.module}</code> — Province active : <strong>${province}</strong></p>
-        <p>Prêt pour l'intégration complète des vues et services de ce module.</p>
+        <h2>📊 Tableau de bord — EMM RD CONGO</h2>
+        <p>Province active : <strong>${province}</strong></p>
+        <p class="text-muted">Utilisez le menu <strong>☰</strong> ou la barre inférieure pour accéder à tous les modules.</p>
       </section>`;
   }
 };
