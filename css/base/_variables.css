@@ -1,0 +1,24 @@
+:root {
+  --bg: #f4f7f5;
+  --surface: #ffffff;
+  --surface-2: #eef4f0;
+  --text: #142219;
+  --muted: #586b5f;
+  --primary: #0a6e2c;
+  --primary-dark: #043c16;
+  --accent: #18a94b;
+  --border: #d4e0d8;
+  --danger: #c62828;
+  --print-font: 'Arial', sans-serif;
+  --print-size: 13px;
+}
+
+body.dark-mode,
+[data-theme="dark"] {
+  --bg: #0e1611;
+  --surface: #16221b;
+  --surface-2: #1f3026;
+  --text: #edf5ef;
+  --muted: #9eb3a6;
+  --border: #2b4235;
+}
