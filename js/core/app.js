@@ -152,7 +152,7 @@ export const app = {
     window.addEventListener('online', syncOnlineStatus);
     window.addEventListener('offline', syncOnlineStatus);
     syncOnlineStatus();
-
+    router.setHelpers({ openModal, closeModal, onToast: showToast });
     router.render(state.route);
 
     // Masquer le splash screen
