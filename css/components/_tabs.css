@@ -1,0 +1,9 @@
+.tabs-bar { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 14px; }
+.tab-btn {
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  white-space: nowrap;
+}
+.tab-btn.active { background: var(--primary); border-color: var(--primary); color: #fff; }
