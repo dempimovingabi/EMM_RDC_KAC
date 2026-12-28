@@ -1,1 +1,8 @@
+/* css/print/_print-base.css */
+@media print {
+  @page { size: A4 portrait; margin: 14mm; }
+  .app-header, .bottom-nav, .hamburger-drawer, .drawer-backdrop, .offline-banner, .no-print { display: none !important; }
+  .app-main { padding: 0 !important; max-width: none !important; }
+  body { background: #fff !important; color: #000 !important; }
+}
 
